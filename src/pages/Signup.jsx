@@ -2,6 +2,8 @@ import { useState } from "react"
 import { Link, Navigate, useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import { getErrorMessage } from "../api/axios"
+import AuthLayout from "../components/AuthLayout"
+import FormField from "../components/FormField"
 
 export default function Signup() {
     const { user, signup } = useAuth()
@@ -34,38 +36,67 @@ export default function Signup() {
         }
     }
 
-    const input = "w-full border rounded-lg px-3 py-2"
-
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-            <form onSubmit={handleSubmit} className="w-full max-w-sm bg-white p-6 rounded-xl shadow space-y-4">
-                <h1 className="text-2xl font-bold">Create your account</h1>
+        <AuthLayout>
+            <h1 className="font-serif text-3xl font-medium tracking-tight">Create your account</h1>
+            <p className="mt-2 text-slate-600">Find out what a website does with your data.</p>
 
-                {error && <p className="text-sm text-red-600 bg-red-50 p-2 rounded">{error}</p>}
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+                {error && (
+                    <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+                        {error}
+                    </p>
+                )}
 
-                <div className="flex gap-2">
-                    <input name="firstname" placeholder="First name" value={form.firstname} onChange={handleChange} className={input} />
-                    <input name="lastname" placeholder="Last name" value={form.lastname} onChange={handleChange} className={input} />
+                <div className="grid grid-cols-2 gap-3">
+                    <FormField label="First name" id="firstname" autoComplete="given-name" value={form.firstname} onChange={handleChange} />
+                    <FormField label="Last name" id="lastname" autoComplete="family-name" value={form.lastname} onChange={handleChange} />
                 </div>
-                <input name="username" placeholder="Username" value={form.username} onChange={handleChange} required className={input} />
-                <input name="email" type="email" placeholder="Email" value={form.email} onChange={handleChange} required className={input} />
-                <input name="password" type="password" placeholder="Password (min 6 characters)" value={form.password} onChange={handleChange} required minLength={6} className={input} />
+                <FormField
+                    label="Username"
+                    id="username"
+                    autoComplete="username"
+                    value={form.username}
+                    onChange={handleChange}
+                    required
+                    hint="3 to 20 characters: letters, numbers, underscore."
+                />
+                <FormField
+                    label="Email"
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                />
+                <FormField
+                    label="Password"
+                    id="password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={form.password}
+                    onChange={handleChange}
+                    required
+                    minLength={6}
+                    hint="At least 6 characters."
+                />
 
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full bg-indigo-600 text-white rounded-lg py-2 font-medium hover:bg-indigo-700 disabled:opacity-60"
+                    className="w-full rounded-lg bg-ink px-4 py-2.5 font-medium text-white transition hover:bg-ink-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-600/30 disabled:opacity-60"
                 >
-                    {submitting ? "Creating account..." : "Sign up"}
+                    {submitting ? "Creating account..." : "Create account"}
                 </button>
-
-                <p className="text-sm text-gray-600 text-center">
-                    Already have an account?{" "}
-                    <Link to="/login" className="text-indigo-600 font-medium">
-                        Login
-                    </Link>
-                </p>
             </form>
-        </div>
+
+            <p className="mt-6 text-sm text-slate-600">
+                Already have an account?{" "}
+                <Link to="/login" className="font-medium text-indigo-700 underline underline-offset-4 hover:text-indigo-900">
+                    Log in
+                </Link>
+            </p>
+        </AuthLayout>
     )
 }

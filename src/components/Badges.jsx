@@ -1,28 +1,35 @@
-const STATUS_STYLES = {
-    processing: "bg-blue-100 text-blue-700",
-    completed: "bg-green-100 text-green-700",
-    failed: "bg-red-100 text-red-700",
+const STATUS = {
+    processing: { label: "Scanning", dot: "bg-blue-500 motion-safe:animate-pulse", text: "text-blue-700" },
+    completed: { label: "Completed", dot: "bg-emerald-500", text: "text-emerald-700" },
+    failed: { label: "Failed", dot: "bg-red-500", text: "text-red-700" },
 }
 
-const RISK_STYLES = {
-    Low: "bg-green-100 text-green-700",
-    Medium: "bg-amber-100 text-amber-700",
-    High: "bg-red-100 text-red-700",
+const RISK = {
+    Low: { bar: "bg-emerald-500", text: "text-emerald-700" },
+    Medium: { bar: "bg-amber-500", text: "text-amber-700" },
+    High: { bar: "bg-red-500", text: "text-red-700" },
 }
 
 export function StatusBadge({ status }) {
+    const s = STATUS[status] || { label: status, dot: "bg-slate-400", text: "text-slate-600" }
     return (
-        <span className={`text-xs font-medium px-2 py-1 rounded-full capitalize ${STATUS_STYLES[status] || "bg-gray-100 text-gray-700"}`}>
-            {status === "processing" ? "Scanning..." : status}
+        <span className={`inline-flex items-center gap-1.5 text-sm font-medium ${s.text}`}>
+            <span className={`h-2 w-2 rounded-full ${s.dot}`} aria-hidden="true" />
+            {s.label}
         </span>
     )
 }
 
-export function RiskBadge({ level, score }) {
-    if (!level) return null
+export function RiskMeter({ level, score }) {
+    if (!level) return <span className="text-slate-400">—</span>
+    const c = RISK[level] || RISK.Medium
     return (
-        <span className={`text-xs font-medium px-2 py-1 rounded-full ${RISK_STYLES[level]}`}>
-            {level} risk · {score}/100
-        </span>
+        <div className="flex items-center gap-3">
+            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                <div className={`h-full rounded-full ${c.bar}`} style={{ width: `${score}%` }} />
+            </div>
+            <span className={`text-sm font-semibold tabular-nums ${c.text}`}>{score}</span>
+            <span className="text-xs text-slate-500">{level}</span>
+        </div>
     )
 }
